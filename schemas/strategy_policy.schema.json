@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StrategyPolicyV2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "diagnostics", "memory", "candidate_pool"],
+  "properties": {
+    "schema_version": {"const": 2},
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["horizon_weights", "variable_mode", "variable_top_k"],
+      "properties": {
+        "horizon_weights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["h01_24", "h25_48", "h49_72", "h73_96"],
+          "properties": {
+            "h01_24": {"type": "number", "minimum": 0},
+            "h25_48": {"type": "number", "minimum": 0},
+            "h49_72": {"type": "number", "minimum": 0},
+            "h73_96": {"type": "number", "minimum": 0}
+          }
+        },
+        "variable_mode": {"type": "string", "enum": ["worst_k", "all"]},
+        "variable_top_k": {"type": "integer", "minimum": 1, "maximum": 7}
+      }
+    },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["retrieval_mode", "top_k", "include_failures"],
+      "properties": {
+        "retrieval_mode": {"type": "string", "enum": ["recent", "best_and_failures", "coverage"]},
+        "top_k": {"type": "integer", "minimum": 1, "maximum": 8},
+        "include_failures": {"type": "boolean"}
+      }
+    },
+    "candidate_pool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "exploration_ratio"],
+      "properties": {
+        "mode": {"type": "string", "enum": ["uniform", "diverse", "best_neighbor"]},
+        "exploration_ratio": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    }
+  }
+}

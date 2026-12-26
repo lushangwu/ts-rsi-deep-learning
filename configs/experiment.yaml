@@ -1,0 +1,159 @@
+# Copy to configs/experiment.yaml and freeze before formal runs.
+# All protocol values in this file are single-source-of-truth for the run.
+# All [start, end) ranges are zero-based hour indices and half-open.
+schema_version: 1
+
+task:
+  dataset: ETTh1
+  frequency: hourly
+  feature_mode: M
+  time_col: date
+  target_cols: [HUFL, HULL, MUFL, MULL, LUFL, LULL, OT]
+  seq_len: 96
+  pred_len: 96
+  stride: 1
+  use_rows: 14400
+
+splits:
+  train: [0, 8640]
+  search: [8640, 9840]
+  embargo_1: [9840, 9936]
+  meta_validation: [9936, 10416]
+  embargo_2: [10416, 10512]
+  meta_audit: [10512, 10704]
+  embargo_3: [10704, 10800]
+  model_audit: [10800, 11520]
+  test: [11520, 14400]
+
+horizon_groups:
+  h01_24: [0, 24]
+  h25_48: [24, 48]
+  h49_72: [48, 72]
+  h73_96: [72, 96]
+
+scaler:
+  type: standard
+  fit_range: [0, 8640]
+
+simple_baselines:
+  names: [last_value, seasonal_naive_24]
+  seasonal_period: 24
+  consume_fit_budget: false
+
+evaluation:
+  metric_space: train_standard_scaler
+  std_ddof: 0
+  raw_metrics_report_only: true
+
+lr_calibration:
+  fit_range: [0, 7776]
+  calibration_range: [7776, 8640]
+  candidates: [0.0001, 0.001, 0.005]
+  seed: 0
+
+training:
+  optimizer: Adam
+  batch_size: 32
+  epochs: 10
+  loss: MSE
+  early_stopping: false
+  scheduler: none
+  weight_decay: 0.0
+  gradient_clip_norm: null
+  num_workers: 0
+  train_shuffle: true
+  seeds: [0, 1, 2]
+  max_params: 1000000
+
+determinism:
+  use_deterministic_algorithms: true
+  cudnn_deterministic: true
+  cudnn_benchmark: false
+  allow_tf32: false
+  amp: false
+
+model_space:
+  moving_avg: [9, 13, 25, 49]
+  individual: [false, true]
+  norm_mode: [none, nlinear, revin_no_affine]
+  residual_mlp_hidden: [0, 32, 64]
+  residual_mlp_dropout: 0.1
+  model_schema_version: "1"
+
+pools:
+  bank_seed: 42
+  meta_validation_size: 12
+  meta_audit_size: 6
+
+selector:
+  seed0:
+    min_mse_gain_pct: 0.5
+    max_mae_regression_pct: 1.0
+  promotion:
+    min_mean_mse_gain_pct: 0.5
+    max_mean_mae_regression_pct: 1.0
+    min_same_seed_mse_wins: 2
+    max_horizon_group_regression_pct: 10.0
+
+search:
+  groups: [A, B, C]
+  target_valid_candidates: 6
+  max_attempts_per_group: 8
+  max_final_invalid_proposals_per_group: 3
+  random_search_seed: 42
+  run_seed: 0
+  candidate_shortlist_size: 3
+
+meta_rsi:
+  d_trigger_after_valid_candidates: 2
+  max_child_generations: 1
+  policy_schema_version: 2
+  allowed_problem_types:
+    - high_duplicate_proposal_rate
+    - high_invalid_proposal_rate
+    - long_horizon_error_high
+    - variable_error_imbalance
+    - forecast_calibration_mismatch
+    - exploration_insufficient
+    - memory_underuse
+    - no_search_improvement
+    - token_cost_increase
+  meta_validation:
+    episodes: 3
+    choices_per_episode: 3
+    episode_seeds: [101, 202, 303]
+  meta_audit:
+    choices: 3
+    episode_seed: 404
+  promotion:
+    min_mean_mse_gain_pct: 0.2
+    max_single_episode_regression_pct: 2.0
+    max_token_ratio: 1.5
+
+llm:
+  provider: openai_compatible
+  base_url_env: TS_RSI_BASE_URL
+  api_key_env: TS_RSI_API_KEY
+  model_env: TS_RSI_MODEL_ID
+  temperature: 0.0
+  # Reasoning model with thinking enabled, 128K output budget, 1800s timeout
+  max_output_tokens: 131072
+  timeout_seconds: 1800
+  enable_thinking: true
+  max_repair_retries: 1
+  max_network_retries: 1
+
+budget:
+  lr_calibration_fits: 3
+  baseline_fits: 3
+  search_fit_limit: 72
+  meta_validation_fit_limit: 12
+  meta_audit_fit_limit: 6
+  max_total_model_fits: 96
+  max_llm_calls: 100
+
+paths:
+  data_file: data_private/ETTh1.csv
+  archive: archive
+  agent_versions: agent_versions
+  reports: reports

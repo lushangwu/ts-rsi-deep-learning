@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProposerResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["hypothesis", "evidence", "config", "expected_effect", "risk", "memory_refs"],
+  "properties": {
+    "hypothesis": {"type": "string", "minLength": 1},
+    "evidence": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["moving_avg", "individual", "norm_mode", "residual_mlp_hidden"],
+      "properties": {
+        "moving_avg": {"type": "integer", "enum": [9, 13, 25, 49]},
+        "individual": {"type": "boolean"},
+        "norm_mode": {"type": "string", "enum": ["none", "nlinear", "revin_no_affine"]},
+        "residual_mlp_hidden": {"type": "integer", "enum": [0, 32, 64]}
+      }
+    },
+    "expected_effect": {"type": "string", "minLength": 1},
+    "risk": {"type": "string", "minLength": 1},
+    "memory_refs": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

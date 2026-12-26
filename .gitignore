@@ -1,0 +1,29 @@
+# Local API configuration (never commit)
+LLM.env
+docs/LLM.env
+
+# Local-only documents (not published)
+docs/
+*.pdf
+*.docx
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Local smoke sandbox (Fake LLM + fake trainer, not formal results)
+.smoke/
+
+# Runtime-generated archives, agent versions and reports (recreated on formal runs)
+archive/
+agent_versions/
+reports/
+
+# Temporary test scratch directories and local scratch outputs
+.pytest_tmp_*/
+output/
+outputs/
+.screenshots/
+backups/

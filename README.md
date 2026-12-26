@@ -42,7 +42,7 @@
 ├── meta_rsi/                       # Meta-Agent 静态校验、不可变版本库、父子锦标赛、Meta-RSI 协调器
 ├── llm/                            # OpenAI 兼容接口适配器与物理调用账本
 ├── scripts/                        # 各阶段 CLI 入口（与 Makefile 目标一一对应）
-├── tests/                          # pytest 单元与状态机测试（152 个用例）
+├── tests/                          # pytest 单元与状态机测试（152 个用例，fixtures/ 为自带测试样例）
 ├── data_private/ETTh1.csv          # 公开 ETTh1 数据集快照（用于离线数据校验与训练）
 ├── Makefile                        # 命令入口汇总
 └── requirements.txt

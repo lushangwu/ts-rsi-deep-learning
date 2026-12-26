@@ -47,7 +47,7 @@ from tests.helpers import ROOT, FakeEvaluator, clone_cfg, make_metrics
 
 
 def _example_payload():
-    return json.loads((ROOT / "docs" / "templates" / "meta_proposal.example.json").read_text(encoding="utf-8"))
+    return json.loads((ROOT / "tests" / "fixtures" / "meta_proposal.example.json").read_text(encoding="utf-8"))
 
 
 VISIBLE = {"cand_c_0002", "mem_c_0002"}

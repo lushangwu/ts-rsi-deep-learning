@@ -1,0 +1,35 @@
+{
+  "change_summary": "Emphasize long-horizon diagnostics and increase exploration diversity for the next C-group proposals.",
+  "hypothesis": "Weighting h73_96 more strongly and using a slightly more exploratory shortlist may improve long-horizon model selection.",
+  "problem_types": ["long_horizon_error_high", "exploration_insufficient"],
+  "prompt_sections": {
+    "diagnosis_guidance": "Prioritize h73_96 and high-error variable diagnostics when comparing the current best and last candidate; prefer configurations that plausibly address those errors while keeping calibration in mind.",
+    "memory_guidance": "Use visible successful and failed events to avoid repeating weak configuration patterns; cite the relevant visible event IDs in memory_refs.",
+    "exploration_guidance": "Choose one configuration from available_candidate_configs. When the shortlist contains diverse options, prefer the option that tests a distinct structural hypothesis."
+  },
+  "strategy_policy": {
+    "schema_version": 2,
+    "diagnostics": {
+      "horizon_weights": {
+        "h01_24": 0.10,
+        "h25_48": 0.20,
+        "h49_72": 0.30,
+        "h73_96": 0.40
+      },
+      "variable_mode": "worst_k",
+      "variable_top_k": 3
+    },
+    "memory": {
+      "retrieval_mode": "best_and_failures",
+      "top_k": 5,
+      "include_failures": true
+    },
+    "candidate_pool": {
+      "mode": "diverse",
+      "exploration_ratio": 0.6
+    }
+  },
+  "expected_benefit": "Improve final best Search MSE through better long-horizon matching.",
+  "risk": "More exploration may slightly increase variance across episodes.",
+  "evidence_refs": ["cand_c_0002", "mem_c_0002"]
+}
